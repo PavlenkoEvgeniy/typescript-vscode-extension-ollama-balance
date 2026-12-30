@@ -1,9 +1,10 @@
 'use strict';
 
 import * as vscode from 'vscode';
-import { moment, money, percent, windowLabel } from './format';
+import { moment, money } from './format';
 import { RawResponse, RequestError } from './http';
-import { fetchQuota, primaryWindow, remainingUsd, usedFraction } from './quota';
+import { fetchQuota, remainingUsd } from './quota';
+import { legacyDetailsItems } from './render';
 import { fetchSpend } from './spend';
 import { Snapshot, StatusBarView, View } from './status';
 
@@ -172,13 +173,7 @@ export function activate(context: vscode.ExtensionContext): void {
           detail: `Included ${money(quota.includedUsd)}${allowance}, purchased ${money(quota.purchasedUsd)} — shown in the status bar`,
         });
       } else {
-        const primary = primaryWindow(quota.windows);
-        for (const window of quota.windows) {
-          items.push({
-            label: `$(calendar) ${windowLabel(window.name)}: ${percent(1 - window.used)} left`,
-            detail: `${percent(window.used)} used${window === primary ? ' — shown in the status bar' : ''}`,
-          });
-        }
+        items.push(...legacyDetailsItems(quota.windows));
       }
       if (lastSnapshot.spend) {
         const range = lastSnapshot.spend.range ? ` (${lastSnapshot.spend.range})` : '';

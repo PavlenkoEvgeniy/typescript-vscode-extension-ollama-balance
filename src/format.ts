@@ -5,7 +5,7 @@ import { WindowName } from './quota';
 const WINDOW_LABELS: Record<WindowName, string> = {
   monthly: 'Monthly',
   weekly: 'Weekly',
-  session: 'Session',
+  session: 'Session (5 hours)',
 };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;

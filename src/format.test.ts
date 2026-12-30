@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { moment, money, percent } from './format';
+import { moment, money, percent, windowLabel } from './format';
 
 test('moment renders a day, an English month and a UTC time', () => {
   assert.equal(moment(new Date('2026-10-22T13:54:37Z')), '22-Oct-2026 13:54 UTC');
@@ -38,4 +38,10 @@ test('moment drops the seconds rather than rounding the minute up', () => {
 test('money and percent stay free of locale separators', () => {
   assert.equal(money(1234.5), '$1234.50');
   assert.equal(percent(0.755), '76%');
+});
+
+test('window labels name the 5-hour session window explicitly', () => {
+  assert.equal(windowLabel('monthly'), 'Monthly');
+  assert.equal(windowLabel('weekly'), 'Weekly');
+  assert.equal(windowLabel('session'), 'Session (5 hours)');
 });

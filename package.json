@@ -2,7 +2,7 @@
   "name": "ollama-balance",
   "displayName": "Ollama Balance",
   "description": "Shows how many ollama.com cloud credits are left, in the status bar. Unofficial — not affiliated with Ollama.",
-  "version": "1.1.3",
+  "version": "1.2.0",
   "publisher": "PavlenkoEvgeny",
   "license": "MIT",
   "icon": "images/icon.png",
@@ -37,6 +37,15 @@
   ],
   "main": "./dist/extension.js",
   "contributes": {
+    "icons": {
+      "ollama": {
+        "description": "Ollama favicon",
+        "default": {
+          "fontPath": "./media/ollama.ttf",
+          "fontCharacter": "\\E900"
+        }
+      }
+    },
     "commands": [
       {
         "command": "ollamaBalance.updateNow",
@@ -67,7 +76,7 @@
           "default": 120,
           "minimum": 30,
           "maximum": 1800,
-          "markdownDescription": "How often to poll `ollama.com/api/balance` for the remaining credits and `ollama.com/api/usage` for spend statistics, in seconds. Failures back off x2 up to x8 of this interval; a `429` is obeyed through its `Retry-After` header."
+          "markdownDescription": "Time interval for balance update."
         },
         "ollamaBalance.apiKey": {
           "type": "string",
