@@ -11,6 +11,9 @@ import { Spend } from './spend';
 /** The Ollama favicon, contributed as the `ollama` icon in package.json. */
 export const ICON = '$(ollama)';
 
+/** The Ollama dashboard opened by the "Ollama dashboard" action. */
+export const DASHBOARD_URL = 'https://ollama.com/dashboard';
+
 export interface Snapshot {
   quota: QuotaSnapshot;
   spend?: Spend;
@@ -123,8 +126,6 @@ export function tooltipMarkdown(view: View): string {
       break;
   }
 
-  md +=
-    '\n\n[Update now](command:ollamaBalance.updateNow) · [Set API key…](command:ollamaBalance.setApiKey) · [Copy raw response](command:ollamaBalance.copyRawResponse)\n';
   return md;
 }
 

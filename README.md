@@ -18,7 +18,7 @@ Every state is prefixed by the Ollama icon; the status bar no longer repeats the
 
 The item is coloured from the plan's own usage: orange at ≥ 50 % used, red at ≥ 90 %. It stays uncoloured when the response carries no basis for a fraction — a plan with no allowance. Purchased credits count towards the *amount* shown but never towards the *fraction*, so buying top-ups cannot hide a plan that is nearly exhausted.
 
-Hovering shows a tooltip with the breakdown — included and purchased credits, the plan used percentage, when the quota resets, and the spend statistics — plus links to **Update now**, **Set API key…** and **Copy raw response**. On legacy plans the tooltip lists every usage window as a used percentage, including the 5-hour session window (`Session (5 hours)`) and the weekly window.
+Hovering shows a tooltip with the breakdown — included and purchased credits, the plan used percentage, when the quota resets, and the spend statistics. On legacy plans the tooltip lists every usage window as a used percentage, including the 5-hour session window (`Session (5 hours)`) and the weekly window. Clicking the status-bar item opens a menu with **Update now**, **Set API key…**, **Show details**, **Ollama dashboard**, **Copy raw response** and **Open settings**.
 
 ## Requirements
 
@@ -70,6 +70,7 @@ The key is written to VS Code's `SecretStorage`, which is the operating system k
 | `Ollama Balance: Update Now` | Forces a refresh, ignoring the current backoff |
 | `Ollama Balance: Set API Key…` | Stores a key in the system keychain and clears the deprecated setting |
 | `Ollama Balance: Show Details` | Opens a picker with the quota breakdown, spend, and the time of the last update |
+| `Ollama Balance: Open Dashboard` | Opens `https://ollama.com/dashboard` in the system browser |
 | `Ollama Balance: Copy Raw Response` | Copies the raw response bodies (never the key) to the clipboard |
 | `Ollama Balance: Open Settings` | Opens the extension's settings |
 

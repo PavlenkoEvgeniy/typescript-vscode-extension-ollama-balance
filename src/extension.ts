@@ -4,7 +4,7 @@ import * as vscode from 'vscode';
 import { moment, money } from './format';
 import { RawResponse, RequestError } from './http';
 import { fetchQuota, remainingUsd } from './quota';
-import { legacyDetailsItems } from './render';
+import { DASHBOARD_URL, legacyDetailsItems } from './render';
 import { fetchSpend } from './spend';
 import { Snapshot, StatusBarView, View } from './status';
 
@@ -197,12 +197,17 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.window.showQuickPick(items, { title: 'Ollama Balance — details' })?.then((pick) => pick?.run?.());
   };
 
+  const openDashboard = (): void => {
+    void vscode.env.openExternal(vscode.Uri.parse(DASHBOARD_URL));
+  };
+
   const menu = vscode.commands.registerCommand('ollamaBalance.menu', async () => {
     const pick = await vscode.window.showQuickPick(
       [
         { label: '$(refresh) Update now', action: () => void update(true) },
         { label: '$(key) Set API key…', action: () => void setApiKey() },
         { label: '$(book) Show details', action: showDetails },
+        { label: '$(globe) Ollama dashboard', action: openDashboard },
         { label: '$(clippy) Copy raw response', action: () => void copyRawResponse() },
         {
           label: '$(gear) Open settings',
@@ -217,6 +222,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const updateNow = vscode.commands.registerCommand('ollamaBalance.updateNow', () => void update(true));
   const setApiKeyCommand = vscode.commands.registerCommand('ollamaBalance.setApiKey', () => void setApiKey());
   const showDetailsCommand = vscode.commands.registerCommand('ollamaBalance.showDetails', showDetails);
+  const openDashboardCommand = vscode.commands.registerCommand('ollamaBalance.openDashboard', openDashboard);
   const copyRawCommand = vscode.commands.registerCommand('ollamaBalance.copyRawResponse', () =>
     void copyRawResponse(),
   );
@@ -261,6 +267,7 @@ export function activate(context: vscode.ExtensionContext): void {
     updateNow,
     setApiKeyCommand,
     showDetailsCommand,
+    openDashboardCommand,
     copyRawCommand,
     openSettingsCommand,
     secretsListener,
