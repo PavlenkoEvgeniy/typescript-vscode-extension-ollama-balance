@@ -14,6 +14,9 @@ package-lock.json
 # The icon source. `images/icon.png` is what the manifest names and what the
 # Extensions list draws; vsce refuses an SVG in the `icon` field outright.
 images/**/*.svg
+# The status-bar icon source. `media/ollama.ttf` is the contributed icon font
+# the manifest points at; the SVG is kept only for regeneration.
+media/**/*.svg
 # The publishing runbook is addressed to whoever maintains the extension, not
 # to whoever installs it. `docs/adr/` is deliberately left in, as it always was.
 docs/publishing.md

@@ -1,24 +1,24 @@
 # Ollama Balance
 
-A VS Code status-bar item that shows how many ollama.com cloud credits you have left — `☁ Ollama $97.50`.
+A VS Code status-bar item that shows how many ollama.com cloud credits you have left — the Ollama icon followed by `$97.50`.
 
 The reading comes from ollama.com's documented `GET https://ollama.com/api/balance` endpoint, parsed defensively (see [docs/adr/0004](docs/adr/0004-документированный-api-balance.md)). The extension does not compute or accumulate a balance of its own: whatever the endpoint reports is what you see. Ollama Balance is an unofficial extension — it is not affiliated with, endorsed by, or supported by Ollama.
 
 ## What it shows
 
-The status-bar item has one of these forms:
+Every state is prefixed by the Ollama icon; the status bar no longer repeats the word "Ollama".
 
 | State | Looks like | Means |
 | --- | --- | --- |
-| Credits | `☁ Ollama $97.50` | The remaining amount in dollars (included credits plus unexpired purchased ones) |
-| Legacy plan | `☁ Ollama 62%` | The plan reports a percentage of the window left instead of money |
-| No key | `🔑 Ollama: no key` | No API key has been stored yet |
-| Degraded, with a previous value | `☁ Ollama $97.50 ⚠` | The last successful reading, kept in place while the API is unreachable |
-| Degraded, with nothing to show | `⚠ Ollama: bad key`, `offline`, `rate limited`, `HTTP 500`, `bad data` | The failure itself, because there is no stale value to fall back on |
+| Credits | `[Ollama icon] $97.50` | The remaining amount in dollars (included credits plus unexpired purchased ones) |
+| Legacy plan | `[Ollama icon] 62% (5h 25%)` | The used percentage of the primary window, matching ollama.com, plus the 5-hour session used percentage when present (here 62% weekly used and 25% session used) |
+| No key | `[Ollama icon] no key` | No API key has been stored yet |
+| Degraded, with a previous value | `[Ollama icon] $97.50 ⚠` | The last successful reading, kept in place while the API is unreachable |
+| Degraded, with nothing to show | `[Ollama icon] ⚠ bad key`, `offline`, `rate limited`, `HTTP 500`, `bad data` | The failure itself, because there is no stale value to fall back on |
 
 The item is coloured from the plan's own usage: orange at ≥ 50 % used, red at ≥ 90 %. It stays uncoloured when the response carries no basis for a fraction — a plan with no allowance. Purchased credits count towards the *amount* shown but never towards the *fraction*, so buying top-ups cannot hide a plan that is nearly exhausted.
 
-Hovering shows a tooltip with the breakdown — included and purchased credits, the plan used percentage, when the quota resets, and the spend statistics — plus links to **Update now**, **Set API key…** and **Copy raw response**.
+Hovering shows a tooltip with the breakdown — included and purchased credits, the plan used percentage, when the quota resets, and the spend statistics — plus links to **Update now**, **Set API key…** and **Copy raw response**. On legacy plans the tooltip lists every usage window as a used percentage, including the 5-hour session window (`Session (5 hours)`) and the weekly window.
 
 ## Requirements
 
@@ -60,7 +60,7 @@ The key is written to VS Code's `SecretStorage`, which is the operating system k
 - **Backoff.** Repeated failures double the wait each time, up to 8× the configured interval. A configuration change resets the backoff so the new interval takes effect at once.
 - **Rate limits.** A `429` is obeyed through its `Retry-After` header, capped at 4 hours. ollama.com allows 10 requests per minute per account, shared across every key and device — the two endpoints appear to draw on the same budget.
 - **Degradation.** A missing or rejected key means there is nothing to show; a network, HTTP or parsing failure leaves the last known value in place with a `⚠` mark and explains itself in the tooltip. A notification appears once per new kind of error, never once per poll, and always carries a **Retry now** button. Manual updates always report their outcome.
-- **Formatting.** Dollars are printed with fixed two decimals and no locale formatting, so the item does not jump around between machines. `balance`'s percentages are rounded to whole numbers.
+- **Formatting.** Dollars are printed with fixed two decimals and no locale formatting, so the item does not jump around between machines. Percentages are displayed as the used share, rounded to whole numbers, matching ollama.com.
 - **Copy raw response** puts the last raw API responses onto the clipboard and into the *Ollama Balance* output channel, so a change in the API shape can be reported as a dump instead of a riddle.
 
 ## Commands
@@ -79,7 +79,7 @@ Clicking the status-bar item itself opens a menu with the same actions.
 
 | Setting | Type | Default | Description |
 | --- | --- | --- | --- |
-| `ollamaBalance.pollInterval` | integer, 30–1800 | `120` | How often to poll `balance` for the remaining credits and `usage` for spend statistics, in seconds. Failures back off up to 8× this interval. |
+| `ollamaBalance.pollInterval` | integer, 30–1800 | `120` | Time interval for balance update. |
 | `ollamaBalance.apiKey` | string | — | **Deprecated and ignored.** Kept only so the extension can detect a plain-text key and offer to move it to secure storage. |
 
 ## Privacy and security
@@ -94,13 +94,13 @@ Clicking the status-bar item itself opens a menu with the same actions.
 
 | What you see | What it means | What to do |
 | --- | --- | --- |
-| `Ollama: no key` | No key in the keychain | Run **Ollama Balance: Set API Key…** |
+| `no key` | No key in the keychain | Run **Ollama Balance: Set API Key…** |
 | `bad key` | ollama.com answered 401/403 | The key is wrong or revoked — create a new one and set it again |
 | `offline` | The request never reached ollama.com | Check connectivity; the last known value stays on screen with `⚠` |
 | `rate limited` | HTTP 429 | Nothing — the extension waits out `Retry-After` on its own |
 | `HTTP 500` (etc.) | Another non-OK status | Usually transient; the tooltip shows the status |
 | `bad data` | The response was not JSON, or not the shape the parser expects | Run **Copy raw response** and attach the dump to a bug report |
-| A percentage instead of dollars | Your plan is on the legacy branch, which reports windows (`monthly`, `weekly`, `session`) rather than money | Expected; the status bar shows the first window present, in that order |
+| A percentage instead of dollars | Your plan is on the legacy branch, which reports windows (`monthly`, `weekly`, `session`) rather than money | Expected; the status bar shows the used percentage of the first window present, in that order, matching ollama.com, plus the 5-hour session percentage when present (`62% (5h 25%)`) |
 
 ## Development
 
