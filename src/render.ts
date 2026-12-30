@@ -8,8 +8,8 @@ import { RequestError, RequestErrorKind } from './http';
 import { QuotaSnapshot, QuotaWindow, primaryWindow, remainingUsd, usedFraction } from './quota';
 import { Spend } from './spend';
 
-/** The Ollama favicon, contributed as the `ollama` icon in package.json. */
-export const ICON = '$(ollama)';
+/** The Ollama favicon, contributed as the `ollama-balance` icon in package.json. */
+export const ICON = '$(ollama-balance)';
 
 /** The Ollama dashboard opened by the "Ollama dashboard" action. */
 export const DASHBOARD_URL = 'https://ollama.com/dashboard';

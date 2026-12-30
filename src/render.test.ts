@@ -1,6 +1,8 @@
 'use strict';
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { test } from 'node:test';
 import { RawResponse, RequestError } from './http';
 import { parseBalance } from './quota';
@@ -235,6 +237,18 @@ test('tooltip has no click-action footer in any state', () => {
 
 test('dashboard URL points at ollama.com', () => {
   assert.equal(DASHBOARD_URL, 'https://ollama.com/dashboard');
+});
+
+test('status-bar icon id is a valid multi-segment contributed icon', () => {
+  const pkg = JSON.parse(readFileSync(resolve(__dirname, '..', 'package.json'), 'utf8')) as {
+    contributes: { icons: Record<string, unknown> };
+  };
+  const match = /^\$\(([A-Za-z0-9-]+)\)$/.exec(ICON);
+  assert.ok(match, `unexpected ICON syntax: ${ICON}`);
+  const id = match[1];
+  // VS Code rejects single-segment icon ids: keys need the form `component-iconname`.
+  assert.match(id, /^[A-Za-z0-9]+(-[A-Za-z0-9]+)+$/);
+  assert.ok(pkg.contributes.icons[id], `icon ${id} is not contributed in package.json`);
 });
 
 test('status short texts use the icon prefix and omit the product name in every state', () => {
