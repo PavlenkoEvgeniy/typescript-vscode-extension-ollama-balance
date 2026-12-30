@@ -4,7 +4,15 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { RawResponse, RequestError } from './http';
 import { parseBalance } from './quota';
-import { ICON, legacyDetailsItems, Snapshot, shortText, tooltipMarkdown, View } from './render';
+import {
+  DASHBOARD_URL,
+  ICON,
+  legacyDetailsItems,
+  Snapshot,
+  shortText,
+  tooltipMarkdown,
+  View,
+} from './render';
 
 const FETCHED = new Date('2026-10-01T00:00:00Z');
 const RAW: RawResponse = {
@@ -206,6 +214,27 @@ test('credits tooltip keeps the breakdown and product title', () => {
   assert.ok(tooltip.includes('Included: $72.50 of $100.00'));
   assert.ok(tooltip.includes('Purchased: $25.00'));
   assert.ok(tooltip.includes('Plan used: 28%'));
+});
+
+test('tooltip has no click-action footer in any state', () => {
+  const offline = new RequestError('network', 'offline');
+  const views: View[] = [
+    { phase: 'ok', snapshot: credits(72.5, 25, 100) },
+    { phase: 'ok', snapshot: snapshotFrom(PERCENT_BODY) },
+    { phase: 'noKey' },
+    { phase: 'error', error: offline, lastSnapshot: credits(72.5, 25, 100), lastUpdated: FETCHED },
+    { phase: 'error', error: offline, lastSnapshot: undefined },
+  ];
+  for (const view of views) {
+    const tooltip = tooltipMarkdown(view);
+    assert.ok(!tooltip.includes('Click the status bar item'));
+    assert.ok(!tooltip.includes('Copy raw response'));
+    assert.ok(!tooltip.includes('command:ollamaBalance'));
+  }
+});
+
+test('dashboard URL points at ollama.com', () => {
+  assert.equal(DASHBOARD_URL, 'https://ollama.com/dashboard');
 });
 
 test('status short texts use the icon prefix and omit the product name in every state', () => {
